@@ -1,0 +1,19 @@
+{
+  "name": "SkillPulse Singpass — Career, SkillsFuture & Partner Portal",
+  "short_name": "SkillPulse SG",
+  "description": "Singpass-only Singapore Career Match Engine, Real-Time Event Dashboard, SkillsFuture $4,000 Level-Up Calculator, and Vendor/Partner Portal.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#090c14",
+  "theme_color": "#f4333d",
+  "icons": [
+    {
+      "src": "./static/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

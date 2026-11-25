@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0e17" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SkillPulse SG" />
+  <title>SkillPulse Singpass — Singapore Career, SkillsFuture &amp; Partner Portal</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./static/icon.svg" />
+  <link rel="apple-touch-icon" href="./static/icon.svg" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("sp_theme") || "system";
+        var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        var resolved = saved === "system" ? (prefersDark ? "dark" : "light") : saved;
+        document.documentElement.setAttribute("data-theme", resolved);
+        var meta = document.getElementById("meta-theme-color");
+        if (meta) meta.setAttribute("content", resolved === "dark" ? "#0b0e17" : "#f5f7fb");
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="./static/styles.css" />
+</head>
+<body>
+  <!-- Toast Container for Real-Time Event Notifications -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- ================= SINGPASS-ONLY LOGIN GATE ================= -->
+  <section id="auth-gate" class="auth-gate">
+    <header class="auth-topbar">
+      <div class="brand-inline">
+        <img src="./static/icon.svg" alt="SkillPulse SG" class="brand-logo" />
+        <div>
+          <span class="brand-name">SkillPulse</span>
+          <span class="brand-badge-sg">SG</span>
+        </div>
+      </div>
+      <div class="auth-topbar-actions">
+        <button id="auth-qr-share-btn" class="btn btn-ghost btn-sm" type="button" title="Scan QR to open on iPad or Mobile">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14h1v3h-1zM14 20h7v1h-7z"/></svg>
+          <span>QR Share</span>
+        </button>
+        <button id="auth-theme-btn" class="btn btn-ghost btn-icon" type="button" aria-label="Toggle dark or light mode" title="Toggle Dark / Light Mode">
+          <span class="theme-icon-slot"></span>
+        </button>
+      </div>
+    </header>
+
+    <main class="auth-grid">
+      <!-- Left: High-Value Pitch -->
+      <div class="auth-hero">
+        <div class="pill-live">
+          <span class="pulse-dot"></span>
+          <span>Singapore Event-Driven Career, SkillsFuture &amp; Vendor OS</span>
+        </div>
+        <h1>One-Tap <span class="text-singpass">Singpass</span> Access to Verified Talent, Subsidies &amp; Partners.</h1>
+        <p class="auth-lead">
+          Zero passwords. Zero resume spam. Authenticate exclusively with <strong>Singpass</strong> to unlock explainable job matching, instant <strong>$4,000 Level-Up</strong> SkillsFuture subsidy calculations, real-time SSE alerts, and the verified <strong>Vendor &amp; Partner Portal</strong> across desktop, iPad, and mobile.
+        </p>
+
+        <div class="auth-feature-pills">
+          <div class="feature-chip">
+            <strong>PWA Cross-Device</strong>
+            <span>Desktop, iPad &amp; Mobile installable</span>
+          </div>
+          <div class="feature-chip">
+            <strong>Real-Time SSE Bus</strong>
+            <span>Instant alerts &amp; live telemetry</span>
+          </div>
+          <div class="feature-chip">
+            <strong>Vendor &amp; Partner Portal</strong>
+            <span>SSG courses, RFQs &amp; blind shortlists</span>
+          </div>
+          <div class="feature-chip">
+            <strong>PDPA Hash-Chained</strong>
+            <span>SHA-256 verifiable MyInfo ledger</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Dedicated Singpass-Only Card -->
+      <div class="singpass-card">
+        <div class="sp-card-header">
+          <div class="sp-logo-wordmark">
+            <span class="sp-word-sing">sing</span><span class="sp-word-pass">pass</span>
+          </div>
+          <span id="sp-mode-badge" class="badge badge-sandbox">Singpass OIDC Sandbox</span>
+        </div>
+
+        <p class="sp-subtitle">Log in exclusively with Singpass — no email or password required.</p>
+
+        <!-- Simulated Singpass App QR Login -->
+        <div class="sp-qr-stage">
+          <div class="sp-qr-box" id="sp-login-qr-wrap"></div>
+          <div class="sp-qr-meta">
+            <strong>Scan with Singpass app</strong>
+            <p>Or choose a verified Singapore persona below for instant 1-tap Sandbox sign-in.</p>
+          </div>
+        </div>
+
+        <!-- Persona Selector for Instant 1-Tap Singpass Login -->
+        <div class="persona-section">
+          <label class="field-label">Select Singpass / Singpass Business Identity</label>
+          <div id="persona-list" class="persona-grid"></div>
+        </div>
+
+        <button id="singpass-login-btn" class="btn btn-singpass btn-lg btn-block" type="button">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          <span id="singpass-btn-label">Log in with Singpass</span>
+        </button>
+
+        <div class="sp-consent-note">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+          <span>MyInfo consent shares only PDPA-masked NRIC, SC/PR residency, OpenCerts &amp; SkillsFuture credit balance.</span>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <!-- ================= AUTHENTICATED APP SHELL ================= -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- Desktop / Tablet Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <img src="./static/icon.svg" alt="SkillPulse SG" class="brand-logo" />
+        <div class="brand-copy">
+          <div class="brand-name-row">
+            <span class="brand-name">SkillPulse</span>
+            <span class="brand-badge-sg">SG</span>
+          </div>
+          <span class="brand-sub">Singpass OS</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Main navigation">
+        <button class="nav-item active" data-tab="pulse" type="button">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
+          <span>Live Pulse</span>
+        </button>
+        <button class="nav-item" data-tab="matches" type="button">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
+          <span>Job Matches</span>
+        </button>
+        <button class="nav-item" data-tab="skillsfuture" type="button">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+          <span>SkillsFuture</span>
+        </button>
+        <button class="nav-item" data-tab="vendor" type="button">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l2-5h14l2 5"/><path d="M4 9h16v11H4z"/><path d="M9 20v-6h6v6"/></svg>
+          <span>Partner &amp; Vendor</span>
+        </button>
+        <button class="nav-item" data-tab="alerts" type="button">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span>Alerts &amp; PDPA</span>
+          <span id="sidebar-unread-pill" class="nav-badge hidden">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-card-mini" id="sidebar-user-card">
+          <div class="avatar-sp" id="user-initials">AT</div>
+          <div class="user-mini-meta">
+            <strong id="sidebar-user-name">Alex Tan</strong>
+            <span id="sidebar-user-nric">S****821E • SC</span>
+          </div>
+        </div>
+        <div class="sidebar-footer-btns">
+          <button id="switch-persona-btn" class="btn btn-soft btn-xs" type="button">Switch Identity</button>
+          <button id="logout-btn" class="btn btn-ghost btn-xs" type="button">Sign Out</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="mobile-brand">
+            <img src="./static/icon.svg" alt="" class="brand-logo-sm" />
+            <strong>SkillPulse</strong>
+          </div>
+          <div class="page-heading-wrap">
+            <h2 id="page-title">Live Pulse Dashboard</h2>
+            <div class="sse-status-pill" id="sse-pill">
+              <span class="pulse-dot"></span>
+              <span id="sse-status-text">Live SSE Stream</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button id="install-pwa-btn" class="btn btn-soft btn-sm hidden" type="button">
+            <span>Install App</span>
+          </button>
+          <button id="open-qr-btn" class="btn btn-soft btn-sm" type="button" title="Scan QR to open on any device">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14h1v3h-1zM14 20h7v1h-7z"/></svg>
+            <span class="hide-xs">QR Code</span>
+          </button>
+          <button id="notif-bell-btn" class="btn btn-ghost btn-icon notif-btn" type="button" aria-label="Notifications" title="Real-Time Notifications">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span id="header-unread-dot" class="unread-dot hidden">0</span>
+          </button>
+          <button id="theme-toggle-btn" class="btn btn-ghost btn-icon" type="button" aria-label="Toggle dark or light mode" title="Toggle Dark / Light Mode">
+            <span class="theme-icon-slot"></span>
+          </button>
+          <button id="mobile-profile-btn" class="btn btn-ghost btn-icon show-mobile-only" type="button" aria-label="Singpass Identity" title="Switch Singpass Identity / Sign Out">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="content-area">
+        <!-- ===== TAB 1: LIVE PULSE (REAL-TIME DASHBOARD) ===== -->
+        <section id="tab-pulse" class="tab-panel active">
+          <div class="kpi-grid" id="live-kpi-grid"></div>
+
+          <div class="two-col-grid">
+            <!-- Verified Singpass MyInfo Identity Card -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Singpass Verified Identity</h3>
+                  <p class="muted">PDPA-masked MyInfo profile &amp; SkillsPassport</p>
+                </div>
+                <span class="badge badge-verified">Singpass Verified</span>
+              </div>
+              <div id="myinfo-card-body"></div>
+            </div>
+
+            <!-- Real-Time Event-Driven Telemetry Feed -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Real-Time Event Bus Stream</h3>
+                  <p class="muted">Live SSE events across Candidates, Vendors &amp; Partners</p>
+                </div>
+                <button id="simulate-event-btn" class="btn btn-primary btn-xs" type="button">
+                  ⚡ Trigger Live Event
+                </button>
+              </div>
+              <div id="live-event-feed" class="event-feed"></div>
+            </div>
+          </div>
+
+          <!-- Top 1-Skill-Away & Quick Matches Preview -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Top Instant Matches &amp; 1-Skill-Away Unlocks</h3>
+                <p class="muted">Deterministic 70% Skills • 15% Salary • 10% District • 5% Singpass Residency</p>
+              </div>
+              <button class="btn btn-soft btn-xs" data-goto-tab="matches" type="button">Explore All Matches →</button>
+            </div>
+            <div id="pulse-top-matches" class="match-mini-grid"></div>
+          </div>
+        </section>
+
+        <!-- ===== TAB 2: EXPLAINABLE JOB MATCHES ===== -->
+        <section id="tab-matches" class="tab-panel">
+          <div class="card filter-card">
+            <div class="filter-bar">
+              <div class="search-box">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input id="match-search" type="search" placeholder="Search role, company, district, or skill (e.g. Kubernetes, AI)..." />
+              </div>
+              <div class="mode-chips" id="mode-filter-chips">
+                <button class="chip active" data-mode="all" type="button">All</button>
+                <button class="chip" data-mode="Hybrid" type="button">Hybrid</button>
+                <button class="chip" data-mode="Remote" type="button">Remote</button>
+                <button class="chip" data-mode="On-site" type="button">On-site</button>
+              </div>
+              <div class="slider-control">
+                <label for="threshold-slider">Min Score: <strong id="threshold-val">0%</strong></label>
+                <input id="threshold-slider" type="range" min="0" max="95" step="5" value="0" />
+              </div>
+            </div>
+
+            <!-- Interactive SkillsPassport Chips -->
+            <div class="skills-editor">
+              <div class="skills-editor-head">
+                <span class="field-label">Your Verified SkillsPassport (Add or remove a skill to simulate live score changes)</span>
+              </div>
+              <div class="skills-chip-wrap" id="user-skills-chips"></div>
+              <form id="add-skill-form" class="inline-add-form">
+                <input id="new-skill-input" type="text" placeholder="Add skill (e.g. Terraform, Power BI, Cloud Security, LLM / GenAI)" required />
+                <select id="new-skill-tier">
+                  <option value="verified">Tier 3: Verified (1.0x)</option>
+                  <option value="evidenced">Tier 2: Evidenced (0.9x)</option>
+                  <option value="claimed">Tier 1: Claimed (0.75x)</option>
+                </select>
+                <button class="btn btn-primary btn-sm" type="submit">+ Add Skill</button>
+              </form>
+            </div>
+          </div>
+
+          <div id="matches-list" class="matches-grid"></div>
+        </section>
+
+        <!-- ===== TAB 3: SKILLSFUTURE & $4,000 LEVEL-UP ===== -->
+        <section id="tab-skillsfuture" class="tab-panel">
+          <div class="card subsidy-banner" id="subsidy-wallet-banner"></div>
+          <div id="courses-grid" class="courses-grid"></div>
+        </section>
+
+        <!-- ===== TAB 4: VENDOR, PARTNER & SUPPLIER PORTAL ===== -->
+        <section id="tab-vendor" class="tab-panel">
+          <div class="portal-header-card card">
+            <div class="portal-header-top">
+              <div>
+                <span class="badge badge-partner">Singpass Business • ACRA UEN Verified</span>
+                <h3>Vendor, Partner &amp; Supplier Portal</h3>
+                <p class="muted">Manage SSG training supply, approve SkillsFuture seats, bid on corporate RFQs, and publish hiring partner roles with real-time event dispatch.</p>
+              </div>
+              <div class="subtab-pills" id="vendor-subtabs">
+                <button class="subtab active" data-subtab="supplier" type="button">Training Vendor &amp; Seats</button>
+                <button class="subtab" data-subtab="rfqs" type="button">Supplier RFQs &amp; Quotes</button>
+                <button class="subtab" data-subtab="hiring" type="button">Hiring Partner &amp; Shortlist</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Subtab A: Training Vendor & Course Supply -->
+          <div id="vendor-sub-supplier" class="subtab-panel active">
+            <div class="two-col-grid">
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h3>Publish SSG Course Listing</h3>
+                    <p class="muted">Immediately updates candidate 1-Skill-Away unlock recommendations</p>
+                  </div>
+                </div>
+                <form id="vendor-course-form" class="stacked-form">
+                  <div class="form-row">
+                    <div>
+                      <label>Course Title</label>
+                      <input name="title" type="text" placeholder="e.g. Zero-Trust Kubernetes on Azure" required />
+                    </div>
+                    <div>
+                      <label>Training Vendor / ATO</label>
+                      <input name="provider" type="text" value="NUS-ISS" required />
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <div>
+                      <label>Full Fee (SGD)</label>
+                      <input name="full_fee_sgd" type="number" min="200" max="15000" value="2400" required />
+                    </div>
+                    <div>
+                      <label>Cohort Seats</label>
+                      <input name="seats_total" type="number" min="5" max="100" value="25" required />
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <div>
+                      <label>Skills Unlocked (comma-separated)</label>
+                      <input name="skills_covered" type="text" placeholder="Terraform, Cloud Security, Python" required />
+                    </div>
+                    <div>
+                      <label>Schedule &amp; Format</label>
+                      <input name="duration" type="text" value="3 Days • Hybrid" required />
+                    </div>
+                  </div>
+                  <div class="check-row">
+                    <label class="checkbox-label"><input type="checkbox" name="levelup_eligible" checked /> $4,000 Level-Up Eligible</label>
+                    <label class="checkbox-label"><input type="checkbox" name="wsg_ccp" /> WSG CCP 90% Track</label>
+                  </div>
+                  <button class="btn btn-primary" type="submit">Publish Vendor Course &amp; Notify Candidates</button>
+                </form>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h3>Live Learner Seat Reservations</h3>
+                    <p class="muted">Approve Singpass MyInfo enrollments to emit live confirmation</p>
+                  </div>
+                </div>
+                <div id="vendor-enrollments-list" class="stack-list"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Active Vendor Cohort Capacity</h3>
+              </div>
+              <div id="vendor-cohort-table" class="cohort-grid"></div>
+            </div>
+          </div>
+
+          <!-- Subtab B: Supplier RFQs & Corporate Quotes -->
+          <div id="vendor-sub-rfqs" class="subtab-panel">
+            <div class="two-col-grid">
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h3>Post Partner / Corporate Supply RFQ</h3>
+                    <p class="muted">Request bulk training seats or integration quotes from verified vendors</p>
+                  </div>
+                </div>
+                <form id="rfq-create-form" class="stacked-form">
+                  <div>
+                    <label>RFQ Title</label>
+                    <input name="title" type="text" placeholder="e.g. Python GenAI Engineering Bootcamp (20 Pax)" required />
+                  </div>
+                  <div class="form-row">
+                    <div>
+                      <label>Partner Organisation</label>
+                      <input name="partner_org" type="text" value="CloudSG Pte Ltd" required />
+                    </div>
+                    <div>
+                      <label>Category</label>
+                      <select name="category">
+                        <option value="Training Supply">Training Supply</option>
+                        <option value="Partner Enablement">Partner Enablement</option>
+                        <option value="Supplier Integration">Supplier Integration</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <div>
+                      <label>Seats / Units</label>
+                      <input name="seats_or_units" type="number" min="1" value="15" required />
+                    </div>
+                    <div>
+                      <label>Target Budget (SGD)</label>
+                      <input name="budget_sgd" type="number" min="1000" value="22000" required />
+                    </div>
+                  </div>
+                  <button class="btn btn-primary" type="submit">Broadcast Partner RFQ</button>
+                </form>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h3>Open Supplier RFQs &amp; Quotes</h3>
+                    <p class="muted">Submit quotes with instant real-time Partner notification</p>
+                  </div>
+                </div>
+                <div id="vendor-rfqs-list" class="stack-list"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Subtab C: Hiring Partner Role Publisher & Blind Shortlist -->
+          <div id="vendor-sub-hiring" class="subtab-panel">
+            <div class="two-col-grid">
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h3>Publish Weighted Partner Role</h3>
+                    <p class="muted">Automatically scores active talent and dispatches real-time match alerts</p>
+                  </div>
+                </div>
+                <form id="partner-job-form" class="stacked-form">
+                  <div class="form-row">
+                    <div>
+                      <label>Role Title</label>
+                      <input name="title" type="text" placeholder="e.g. Principal DevOps & Cloud Architect" required />
+                    </div>
+                    <div>
+                      <label>Partner Company</label>
+                      <input name="company" type="text" value="CloudSG Pte Ltd" required />
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <div>
+                      <label>Min Monthly SGD</label>
+                      <input name="salary_min_sgd" type="number" min="3000" value="8500" required />
+                    </div>
+                    <div>
+                      <label>Max Monthly SGD</label>
+                      <input name="salary_max_sgd" type="number" min="3500" value="11500" required />
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <div>
+                      <label>Singapore District</label>
+                      <input name="district" type="text" value="One-North / Central" required />
+                    </div>
+                    <div>
+                      <label>Work Mode</label>
+                      <select name="work_mode">
+                        <option value="Hybrid">Hybrid</option>
+                        <option value="Remote">Remote</option>
+                        <option value="On-site">On-site</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div>
+                    <label>Required Skills (comma-separated)</label>
+                    <input name="required_skills" type="text" value="Python, Kubernetes, Azure, Docker" required />
+                  </div>
+                  <div>
+                    <label>Role Summary</label>
+                    <textarea name="summary" rows="2" placeholder="High-impact Singapore engineering mandate..."></textarea>
+                  </div>
+                  <button class="btn btn-primary" type="submit">Publish Role &amp; Dispatch Live Alerts</button>
+                </form>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h3>Incoming Singpass MyInfo Applications</h3>
+                    <p class="muted">PDPA blind-safe applicant pipeline with real-time status alerts</p>
+                  </div>
+                </div>
+                <div id="partner-apps-list" class="stack-list"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Blind-First Singpass Verified Talent Pool</h3>
+                  <p class="muted">TAFEP-aligned skill-first candidate cards before identity consent reveal</p>
+                </div>
+              </div>
+              <div id="partner-candidates-grid" class="cohort-grid"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== TAB 5: REAL-TIME ALERTS & PDPA AUDIT LEDGER ===== -->
+        <section id="tab-alerts" class="tab-panel">
+          <div class="two-col-grid">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Event-Driven Alert Rules</h3>
+                  <p class="muted">Get notified instantly when partner roles cross your match threshold</p>
+                </div>
+              </div>
+              <form id="alert-rule-form" class="inline-add-form">
+                <input name="keyword" type="text" placeholder="Keyword (e.g. DevOps, AI, Python)" required />
+                <input name="min_score" type="number" min="50" max="100" value="80" style="max-width:95px" required />
+                <button class="btn btn-primary btn-sm" type="submit">+ Arm Rule</button>
+              </form>
+              <div id="alert-rules-list" class="stack-list" style="margin-top:14px"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Real-Time Notification Inbox</h3>
+                  <p class="muted">Live alerts delivered from Event Bus, Vendors &amp; Hiring Partners</p>
+                </div>
+                <button id="mark-read-btn" class="btn btn-soft btn-xs" type="button">Mark All Read</button>
+              </div>
+              <div id="notifications-list" class="stack-list"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>PDPA SHA-256 Hash-Chained Audit Trail</h3>
+                <p class="muted">Tamper-evident ledger of Singpass logins, MyInfo shares &amp; vendor actions</p>
+              </div>
+              <span id="audit-chain-badge" class="badge badge-verified">SHA-256 Chain Verified</span>
+            </div>
+            <div id="audit-log-list" class="audit-list"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Mobile / iPad Bottom Navigation Bar -->
+    <nav class="bottom-nav" aria-label="Mobile navigation">
+      <button class="bnav-item active" data-tab="pulse" type="button">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
+        <span>Pulse</span>
+      </button>
+      <button class="bnav-item" data-tab="matches" type="button">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
+        <span>Matches</span>
+      </button>
+      <button class="bnav-item" data-tab="skillsfuture" type="button">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+        <span>Subsidy</span>
+      </button>
+      <button class="bnav-item" data-tab="vendor" type="button">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l2-5h14l2 5"/><path d="M4 9h16v11H4z"/><path d="M9 20v-6h6v6"/></svg>
+        <span>Vendor</span>
+      </button>
+      <button class="bnav-item" data-tab="alerts" type="button">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span>Alerts</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ================= QR CODE SHARE MODAL (SCAN TO OPEN ANYWHERE) ================= -->
+  <div id="qr-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 id="qr-modal-title">Scan QR Code to Open SkillPulse</h3>
+          <p class="muted">Point any iPhone, iPad, or Android camera to open instantly</p>
+        </div>
+        <button id="close-qr-modal" class="btn btn-ghost btn-icon" type="button" aria-label="Close">✕</button>
+      </div>
+
+      <div class="qr-preset-tabs" id="qr-preset-tabs">
+        <button class="chip active" data-qr-preset="public" type="button">Public Web (GitHub Pages)</button>
+        <button class="chip" data-qr-preset="lan" type="button">Local Wi-Fi (Python LAN)</button>
+        <button class="chip" data-qr-preset="current" type="button">Current Page URL</button>
+      </div>
+
+      <div class="qr-preview-stage">
+        <div id="qr-modal-canvas" class="qr-canvas-frame"></div>
+      </div>
+
+      <div class="qr-url-row">
+        <input id="qr-url-input" type="url" aria-label="QR destination URL" />
+        <button id="qr-copy-btn" class="btn btn-soft btn-sm" type="button">Copy</button>
+      </div>
+
+      <div class="qr-download-row">
+        <button id="qr-download-png" class="btn btn-primary btn-sm" type="button">Download PNG</button>
+        <button id="qr-download-svg" class="btn btn-soft btn-sm" type="button">Download SVG</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= SWITCH SINGPASS IDENTITY MODAL ================= -->
+  <div id="switch-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3>Switch Singpass Identity</h3>
+          <p class="muted">Instant 1-tap switch across Citizen, Hiring Partner &amp; Training Vendor</p>
+        </div>
+        <button id="close-switch-modal" class="btn btn-ghost btn-icon" type="button" aria-label="Close">✕</button>
+      </div>
+      <div id="switch-persona-list" class="persona-grid"></div>
+      <div style="margin-top:14px;display:flex;justify-content:flex-end">
+        <button id="modal-logout-btn" class="btn btn-ghost btn-sm" type="button">Sign Out Completely</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Optional Static Data Injection Hook for GitHub Pages Mode -->
+  <!--STATIC_DATA_INJECT-->
+  <script src="./static/qr-client.js"></script>
+  <script src="./static/app.js"></script>
+</body>
+</html>
