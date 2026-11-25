@@ -95,10 +95,10 @@
 
         <!-- Simulated Singpass App QR Login -->
         <div class="sp-qr-stage">
-          <div class="sp-qr-box" id="sp-login-qr-wrap"></div>
+          <div class="sp-qr-box" id="sp-login-qr-wrap" title="Scan with your normal Phone Camera to open SkillPulse on mobile"></div>
           <div class="sp-qr-meta">
-            <strong>Scan with Singpass app</strong>
-            <p>Or choose a verified Singapore persona below for instant 1-tap Sandbox sign-in.</p>
+            <strong>Sandbox Demo QR (Phone Camera)</strong>
+            <p>Scan with your normal phone camera to open on mobile, or pick a team identity below and tap <b>Log in with Singpass</b>.</p>
           </div>
         </div>
 
@@ -277,6 +277,25 @@
                 <label for="threshold-slider">Min Score: <strong id="threshold-val">0%</strong></label>
                 <input id="threshold-slider" type="range" min="0" max="95" step="5" value="0" />
               </div>
+            </div>
+
+            <!-- Interactive Resume Upload & Smart Skill Scanner -->
+            <div class="resume-upload-box">
+              <div class="resume-upload-head">
+                <div>
+                  <span class="field-label" style="margin-bottom:2px">SC Candidate Resume Test &amp; PDPA Skill Scanner</span>
+                  <p class="muted" style="margin:0">Upload a <b>.pdf</b>, <b>.docx</b>, or <b>.txt</b> resume (or load a sample resume) to auto-extract skills, mask PII, and recalculate live Job Match scores.</p>
+                </div>
+                <div class="resume-upload-actions">
+                  <label class="btn btn-primary btn-sm" for="resume-file-input" style="margin:0;cursor:pointer">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    <span>Upload Resume</span>
+                  </label>
+                  <input id="resume-file-input" type="file" accept=".pdf,.docx,.txt,.md" class="hidden" />
+                  <button id="sample-resume-btn" class="btn btn-soft btn-sm" type="button">Load Sample Resume</button>
+                </div>
+              </div>
+              <div id="resume-scan-result" class="resume-result hidden"></div>
             </div>
 
             <!-- Interactive SkillsPassport Chips -->

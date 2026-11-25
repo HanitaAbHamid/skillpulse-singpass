@@ -9,12 +9,13 @@
   const state = {
     staticMode: Boolean(window.__SKILLPULSE_STATIC_DATA__),
     authenticated: false,
-    selectedPersonaId: "sg-alex",
+    selectedPersonaId: "sg-hanita",
     activeTab: "pulse",
     activeVendorSubtab: "supplier",
     matchQuery: "",
     matchWorkMode: "all",
     matchMinScore: 0,
+    lastResumeScan: null,
     workspace: null,
     personas: [],
     serverInfo: {
@@ -84,7 +85,7 @@
 
   /* ==================== STATIC GITHUB PAGES FALLBACK ENGINE ==================== */
   const StaticEngine = {
-    STORAGE_KEY: "skillpulse_static_store_v2",
+    STORAGE_KEY: "skillpulse_static_store_v3",
     store: null,
 
     init() {
@@ -412,7 +413,7 @@
   }
 
   async function loginWithSingpass(personaId) {
-    const targetId = personaId || state.selectedPersonaId || "sg-alex";
+    const targetId = personaId || state.selectedPersonaId || "sg-hanita";
     if (state.serverInfo?.singpass?.live_ready && state.serverInfo?.singpass?.authorize_url) {
       window.location.href = state.serverInfo.singpass.authorize_url;
       return;
@@ -658,6 +659,9 @@
     const ws = state.workspace;
     const u = ws.user;
     const appliedIds = new Set((ws.applications || []).map((a) => a.job_id));
+
+    // Render resume scan status banner
+    renderResumeScanBanner();
 
     // Render interactive skills chips
     const chipsHost = document.getElementById("user-skills-chips");
@@ -1021,6 +1025,140 @@
       .join("");
   }
 
+  const RESUME_SKILL_PATTERNS = [
+    ["Python", "core", [/\bpython\b/i, /\bflask\b/i, /\bdjango\b/i]],
+    ["FastAPI", "core", [/\bfastapi\b/i]],
+    ["SQL", "core", [/\bsql\b/i, /\bpostgresql\b/i, /\bmysql\b/i, /\bazure sql\b/i]],
+    ["Data Analytics", "core", [/\bdata analytics?\b/i, /\bdata analysis\b/i, /\bpandas\b/i]],
+    ["Power BI", "core", [/\bpower\s?bi\b/i]],
+    ["Product Analytics", "core", [/\bproduct analytics?\b/i]],
+    ["LLM / GenAI", "core", [/\bllm\b/i, /\bgenai\b/i, /\bgenerative ai\b/i, /\bopenai\b/i]],
+    ["Kubernetes", "cloud", [/\bkubernetes\b/i, /\bk8s\b/i, /\baks\b/i]],
+    ["Docker", "cloud", [/\bdocker\b/i, /\bcontainer/i]],
+    ["Azure", "cloud", [/\bazure\b/i, /\bmicrosoft azure\b/i]],
+    ["Terraform", "cloud", [/\bterraform\b/i, /\binfrastructure as code\b/i, /\biac\b/i]],
+    ["CI/CD", "cloud", [/\bci\/?cd\b/i, /\bgithub actions\b/i, /\bazure devops\b/i]],
+    ["Cloud Security", "cloud", [/\bcloud security\b/i, /\bdevsecops\b/i, /\bzero[- ]trust\b/i, /\bwaf\b/i]],
+    ["Stakeholder Alignment", "soft", [/\bstakeholder\b/i, /\bclient presentation\b/i]],
+  ];
+
+  const SAMPLE_RESUME_TEXT = [
+    "HANITA BINTE AB HAMID — Senior Cloud & DevOps Engineer (Singapore Citizen)",
+    "NRIC: S9123821E | Mobile: +65 9123 4567 | Email: hanita.demo@example.sg",
+    "EXPERIENCE:",
+    "- Built cloud-native Python & FastAPI services deployed on Microsoft Azure App Service and AKS Kubernetes.",
+    "- Automated multi-zone cloud infrastructure using Terraform (IaC), Docker containers, and GitHub Actions CI/CD.",
+    "- Implemented Cloud Security, Azure WAF, SQL analytics, Power BI dashboards, and Azure OpenAI GenAI pilots.",
+    "- Led cross-functional stakeholder alignment for Singapore enterprise & vendor teams."
+  ].join("\n");
+
+  function scanResumeTextLocal(filename, rawText) {
+    let piiCount = 0;
+    let cleaned = String(rawText || "")
+      .replace(/\b[STFGM]\d{7}[A-Z]\b/gi, () => { piiCount++; return "[NRIC-REDACTED]"; })
+      .replace(/(?:\+65[\s-]?)?[689]\d{3}[\s-]?\d{4}\b/g, () => { piiCount++; return "[SG-PHONE-REDACTED]"; })
+      .replace(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, () => { piiCount++; return "[EMAIL-REDACTED]"; });
+
+    const extracted = [];
+    for (const [name, cat, regs] of RESUME_SKILL_PATTERNS) {
+      if (regs.some((rx) => rx.test(cleaned))) {
+        extracted.push({ name, tier: "evidenced", category: cat });
+      }
+    }
+    return {
+      filename,
+      extracted_skills: extracted,
+      pii_redacted_count: piiCount,
+      preview: cleaned.replace(/\s+/g, " ").trim().slice(0, 300),
+    };
+  }
+
+  function renderResumeScanBanner() {
+    const box = document.getElementById("resume-scan-result");
+    if (!box) return;
+    const u = state.workspace?.user;
+    const scan = state.lastResumeScan;
+    if (!scan && !u?.resume_filename) {
+      box.classList.add("hidden");
+      return;
+    }
+    box.classList.remove("hidden");
+    if (scan) {
+      box.innerHTML = `
+        <strong>✓ Resume Scanned &amp; Applied: ${esc(scan.filename)}</strong>
+        <div style="margin-top:4px">
+          Detected <b>${scan.extracted_skills.length}</b> skill(s) &amp; masked <b>${scan.pii_redacted_count}</b> sensitive PII item(s) for Singapore PDPA safety. All Job Match % scores updated below!
+        </div>
+        <div class="skills-chip-wrap" style="margin:8px 0 4px">
+          ${scan.extracted_skills.map((s) => `<span class="skill-pill matched">+ ${esc(s.name)}</span>`).join("") || '<span class="muted">No standard ICT skills detected — try adding keywords like Python, Azure, Terraform, or SQL.</span>'}
+        </div>
+        ${scan.preview ? `<div class="resume-preview-text">${esc(scan.preview)}</div>` : ""}
+      `;
+    } else {
+      box.innerHTML = `<strong>✓ Attached Resume: ${esc(u.resume_filename)}</strong> — Included automatically when you click <b>1-Click Apply with Singpass</b>.`;
+    }
+  }
+
+  async function processResumeUpload(filename, fileOrText) {
+    if (!state.workspace) return;
+    const isFile = typeof fileOrText !== "string";
+
+    if (state.staticMode) {
+      let text = "";
+      if (isFile) {
+        const buf = await fileOrText.arrayBuffer();
+        text = new TextDecoder("latin1").decode(buf);
+      } else {
+        text = fileOrText;
+      }
+      const scan = scanResumeTextLocal(filename, text);
+      state.lastResumeScan = scan;
+      const u = StaticEngine.store.users.find((x) => x.id === state.workspace.user.id);
+      const seen = new Set((u.skills || []).map((s) => s.name.toLowerCase()));
+      let added = 0;
+      for (const sk of scan.extracted_skills) {
+        if (!seen.has(sk.name.toLowerCase())) {
+          seen.add(sk.name.toLowerCase());
+          u.skills.push(sk);
+          added++;
+        }
+      }
+      u.resume_filename = filename;
+      u.resume_uploaded_at = new Date().toISOString();
+      StaticEngine.pushEvent(
+        "RESUME_UPLOADED",
+        `Resume Scanned: ${filename}`,
+        `${u.full_name} merged +${added} skill(s) (${scan.pii_redacted_count} PII redacted for PDPA).`,
+        "profile",
+        u.masked_nric
+      );
+      state.workspace = StaticEngine.buildWorkspace(u.id);
+      renderAllWorkspace();
+      showToast("Resume Scanned!", `Extracted ${scan.extracted_skills.length} skills & recalculated all Job Match scores.`);
+      return;
+    }
+
+    const payload = { filename, merge_skills: true };
+    if (isFile) {
+      const buf = await fileOrText.arrayBuffer();
+      const bytes = new Uint8Array(buf);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      payload.content_base64 = btoa(bin);
+    } else {
+      payload.text = fileOrText;
+    }
+    try {
+      const res = await apiFetch("/api/resume/upload", { method: "POST", body: JSON.stringify(payload) });
+      state.lastResumeScan = res.scan;
+      state.workspace = res.workspace;
+      renderAllWorkspace();
+      showToast("Resume Scanned!", `Extracted ${res.scan.extracted_skills.length} skills via Python PDPA scanner.`);
+    } catch (err) {
+      showToast("Resume Scan Error", err.message, "singpass");
+    }
+  }
+
   /* ==================== INTERACTIVE MUTATIONS ==================== */
   async function saveUserSkills(skills) {
     if (state.staticMode) {
@@ -1298,6 +1436,18 @@
       state.matchMinScore = Number(e.target.value);
       document.getElementById("threshold-val").textContent = `${state.matchMinScore}%`;
       renderMatchesTab();
+    });
+
+    // Resume file upload & 1-click Sample Resume tester
+    document.getElementById("resume-file-input")?.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      processResumeUpload(file.name, file);
+      e.target.value = "";
+    });
+    document.getElementById("sample-resume-btn")?.addEventListener("click", () => {
+      const firstName = (state.workspace?.user?.full_name || "Candidate").split(/\s+/)[0];
+      processResumeUpload(`${firstName}_Cloud_DevOps_Resume.pdf`, SAMPLE_RESUME_TEXT);
     });
 
     // Add Skill Form

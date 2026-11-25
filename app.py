@@ -27,6 +27,7 @@ from urllib.parse import parse_qs, unquote, urlencode, urlparse
 import database as db
 import matcher
 import qr_generator as qr
+import resume_parser
 from event_bus import EventBus
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -389,7 +390,7 @@ class SkillPulseHandler(BaseHTTPRequestHandler):
 
             # Singpass-Only Login endpoint
             if path == "/api/auth/singpass":
-                persona_id = str(body.get("persona_id") or "sg-alex")
+                persona_id = str(body.get("persona_id") or "sg-hanita")
                 method = str(body.get("method") or "singpass_qr_sandbox")
                 result = db.create_singpass_session(
                     persona_id, auth_method=method, db_path=self.db_path
@@ -441,6 +442,41 @@ class SkillPulseHandler(BaseHTTPRequestHandler):
                     actor=updated["masked_nric"],
                 )
                 self._send_json(self._build_workspace_payload(updated))
+                return
+
+            if path == "/api/resume/upload":
+                filename = str(body.get("filename") or "resume.txt").strip()[:120]
+                content_b64 = body.get("content_base64")
+                raw_text = str(body.get("text") or "")
+                if content_b64:
+                    raw_bytes = base64.b64decode(str(content_b64))
+                    raw_text = resume_parser.extract_text_from_bytes(filename, raw_bytes)
+                if not raw_text.strip():
+                    self._send_json({"error": "Resume file had no readable text"}, HTTPStatus.BAD_REQUEST)
+                    return
+                scan = resume_parser.scan_resume_text(filename, raw_text)
+                auto_merge = bool(body.get("merge_skills", True))
+                updated_user = db.save_user_resume(
+                    user["id"],
+                    filename=filename,
+                    extracted_skills=scan["extracted_skills"] if auto_merge else [],
+                    pii_redacted_count=scan["pii_redacted_count"],
+                    db_path=self.db_path,
+                )
+                if not updated_user:
+                    self._send_json({"error": "User not found"}, HTTPStatus.NOT_FOUND)
+                    return
+                self.event_bus.publish(
+                    "RESUME_UPLOADED",
+                    f"Resume Scanned: {filename}",
+                    f"{updated_user['full_name']} extracted {len(scan['extracted_skills'])} skill(s) ({scan['pii_redacted_count']} PII item(s) masked for PDPA).",
+                    category="profile",
+                    actor=updated_user["masked_nric"],
+                )
+                self._send_json(
+                    {"scan": scan, "workspace": self._build_workspace_payload(updated_user)},
+                    HTTPStatus.OK,
+                )
                 return
 
             if path == "/api/apply":

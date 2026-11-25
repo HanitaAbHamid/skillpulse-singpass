@@ -54,19 +54,19 @@ class TestMatcherAndSubsidies(unittest.TestCase):
         self.tmp.cleanup()
 
     def test_mces_levelup_subsidy_zero_cash(self) -> None:
-        siti = db.get_user("sg-siti", self.db_path)
+        aisyah = db.get_user("sg-aisyah", self.db_path)
         courses = db.list_courses(self.db_path)
-        assert siti is not None
+        assert aisyah is not None
         pbi = next(c for c in courses if "Power BI" in c["title"])
-        sub = matcher.compute_course_subsidy(pbi, siti)
+        sub = matcher.compute_course_subsidy(pbi, aisyah)
         self.assertEqual(sub["ssg_subsidy_pct"], 90)
         self.assertEqual(sub["net_out_of_pocket_sgd"], 0.0)
 
     def test_one_skill_away_detection(self) -> None:
-        alex = db.get_user("sg-alex", self.db_path)
-        assert alex is not None
+        hanita = db.get_user("sg-hanita", self.db_path)
+        assert hanita is not None
         ranked = matcher.rank_jobs_for_user(
-            db.list_jobs(self.db_path), alex, db.list_courses(self.db_path)
+            db.list_jobs(self.db_path), hanita, db.list_courses(self.db_path)
         )
         devops = next(m for m in ranked if "DevOps" in m["job"]["title"])
         self.assertTrue(devops["is_one_skill_away"])
@@ -144,16 +144,34 @@ class TestHTTPServerAndPortals(unittest.TestCase):
         code, _ = self._req("/api/matches")
         self.assertEqual(code, 401)
 
-        # 1. Singpass login as Candidate (Alex)
+        # 1. Singpass login as SC Candidate (Hanita Binte Ab Hamid)
         code, raw = self._req(
             "/api/auth/singpass",
             method="POST",
-            body={"persona_id": "sg-alex", "method": "singpass_qr_sandbox"},
+            body={"persona_id": "sg-hanita", "method": "singpass_qr_sandbox"},
         )
         self.assertEqual(code, 200)
         ws = json.loads(raw)
-        alex_token = ws["token"]
+        hanita_token = ws["token"]
+        self.assertEqual(ws["user"]["full_name"], "Hanita Binte Ab Hamid")
         self.assertEqual(ws["user"]["masked_nric"], "S****821E")
+
+        # 1b. SC Candidate uploads resume -> PDPA PII masked & Terraform extracted
+        code, raw = self._req(
+            "/api/resume/upload",
+            method="POST",
+            body={
+                "filename": "Hanita_Resume.txt",
+                "text": "Hanita NRIC S9123821E +65 9123 4567 hanita@test.sg. Skills: Python, Terraform, Power BI, Azure.",
+            },
+            token=hanita_token,
+        )
+        self.assertEqual(code, 200)
+        scan_resp = json.loads(raw)
+        self.assertEqual(scan_resp["scan"]["pii_redacted_count"], 3)
+        extracted_names = {s["name"] for s in scan_resp["scan"]["extracted_skills"]}
+        self.assertIn("Terraform", extracted_names)
+        self.assertEqual(scan_resp["workspace"]["user"]["resume_filename"], "Hanita_Resume.txt")
 
         # 2. Candidate reserves a SkillsFuture seat -> hits Vendor Portal
         course_id = ws["courses"][0]["id"]
@@ -161,16 +179,16 @@ class TestHTTPServerAndPortals(unittest.TestCase):
             "/api/vendor/enroll",
             method="POST",
             body={"course_id": course_id},
-            token=alex_token,
+            token=hanita_token,
         )
         self.assertEqual(code, 201)
         enrollment_id = json.loads(raw)["enrollment"]["id"]
 
-        # 3. Sign in via Singpass as Training Vendor (Dr. Marcus Goh) & confirm seat + quote RFQ
+        # 3. Sign in via Singpass as Training Vendor (Adam Leong Toong Chit) & confirm seat + quote RFQ
         code, raw = self._req(
             "/api/auth/singpass",
             method="POST",
-            body={"persona_id": "sg-marcus-vendor"},
+            body={"persona_id": "sg-adam-vendor"},
         )
         self.assertEqual(code, 200)
         vendor_token = json.loads(raw)["token"]
@@ -203,7 +221,15 @@ class TestHTTPServerAndPortals(unittest.TestCase):
         self.assertEqual(code, 200)
         self.assertEqual(json.loads(raw)["rfq"]["status"], "Quote Submitted")
 
-        # 4. Hiring Partner publishes DevOps job -> triggers real-time alert for Alex
+        # 4. Hiring Partner (Arun Karuppiah) publishes DevOps job -> triggers real-time alert for Hanita
+        code, raw = self._req(
+            "/api/auth/singpass",
+            method="POST",
+            body={"persona_id": "sg-arun-partner"},
+        )
+        self.assertEqual(code, 200)
+        arun_token = json.loads(raw)["token"]
+
         code, raw = self._req(
             "/api/jobs",
             method="POST",
@@ -214,17 +240,17 @@ class TestHTTPServerAndPortals(unittest.TestCase):
                 "salary_max_sgd": 13000,
                 "required_skills": "Python, Kubernetes, Azure, Docker, CI/CD",
             },
-            token=vendor_token,
+            token=arun_token,
         )
         self.assertEqual(code, 201)
         self.assertGreaterEqual(json.loads(raw)["alerts_dispatched"], 1)
 
         # 5. Verify PDPA SHA-256 hash chain integrity across all events
-        code, raw = self._req("/api/audit", token=vendor_token)
+        code, raw = self._req("/api/audit", token=arun_token)
         self.assertEqual(code, 200)
         audit = json.loads(raw)
         self.assertTrue(audit["chain_verified"])
-        self.assertGreaterEqual(audit["total_entries"], 7)
+        self.assertGreaterEqual(audit["total_entries"], 8)
 
 
 if __name__ == "__main__":

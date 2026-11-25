@@ -62,6 +62,8 @@ def init_db(db_path: Path | None = None, seed: bool = True) -> None:
                 org_uen TEXT DEFAULT '',
                 skills_json TEXT NOT NULL DEFAULT '[]',
                 opencerts_json TEXT NOT NULL DEFAULT '[]',
+                resume_filename TEXT DEFAULT '',
+                resume_uploaded_at TEXT DEFAULT '',
                 theme TEXT NOT NULL DEFAULT 'system'
             );
 
@@ -216,19 +218,19 @@ def _seed_singapore_data(conn: sqlite3.Connection) -> None:
 
     users = [
         (
-            "sg-alex",
-            "sp-u-821e-alex",
-            "Alex Tan Wei Jie",
+            "sg-hanita",
+            "sp-u-821e-hanita",
+            "Hanita Binte Ab Hamid",
             "S****821E",
             "candidate",
             "SC",
-            31,
-            "Cloud & DevOps Engineer • AWS / Azure / Kubernetes",
+            34,
+            "Cloud & DevOps Engineer • Python / Azure / Kubernetes",
             "One-North / Central",
             "Hybrid",
             8500,
             1000.0,
-            0.0,
+            4000.0,
             1,
             "",
             "",
@@ -244,50 +246,18 @@ def _seed_singapore_data(conn: sqlite3.Connection) -> None:
             ),
             json.dumps(
                 [
-                    "NUS B.Comp Computer Science (OpenCerts Verified)",
+                    "Cloud & DevOps Engineering Capstone (OpenCerts Verified)",
                     "WSQ Specialist Diploma in Cloud Engineering (SkillsPassport)",
                 ]
             ),
+            "",
+            "",
             "system",
         ),
         (
-            "sg-siti",
-            "sp-u-492k-siti",
-            "Siti Nurhaliza Binte Rahman",
-            "S****492K",
-            "candidate",
-            "SC",
-            42,
-            "Mid-Career AI & Product Analytics Specialist ($4k Level-Up Active)",
-            "Marina Bay / CBD",
-            "Hybrid",
-            7200,
-            500.0,
-            4000.0,
-            1,
-            "",
-            "",
-            json.dumps(
-                [
-                    {"name": "Python", "tier": "verified", "category": "core"},
-                    {"name": "SQL", "tier": "verified", "category": "core"},
-                    {"name": "Data Analytics", "tier": "verified", "category": "core"},
-                    {"name": "Product Analytics", "tier": "evidenced", "category": "core"},
-                    {"name": "Stakeholder Alignment", "tier": "verified", "category": "soft"},
-                ]
-            ),
-            json.dumps(
-                [
-                    "SMU Academy Data Analytics Certificate (OpenCerts Verified)",
-                    "SkillsFuture Level-Up Programme ($4,000 Top-Up Active)",
-                ]
-            ),
-            "system",
-        ),
-        (
-            "sg-priya-partner",
-            "sp-b-910a-priya",
-            "Priya Nair (Hiring Partner)",
+            "sg-arun-partner",
+            "sp-b-910a-arun",
+            "Arun Karuppiah (Hiring Partner)",
             "S****910A",
             "partner",
             "SC",
@@ -312,16 +282,18 @@ def _seed_singapore_data(conn: sqlite3.Connection) -> None:
                     "Singpass Business Verified Partner (ACRA UEN 201934512M)",
                 ]
             ),
+            "",
+            "",
             "system",
         ),
         (
-            "sg-marcus-vendor",
-            "sp-b-774z-marcus",
-            "Dr. Marcus Goh (Training Vendor)",
+            "sg-adam-vendor",
+            "sp-b-774z-adam",
+            "Adam Leong Toong Chit (Training Vendor)",
             "S****774Z",
             "vendor",
             "SC",
-            45,
+            41,
             "Director of Industry Programmes • NUS-ISS Training Supplier",
             "Kent Ridge / One-North",
             "Hybrid",
@@ -344,6 +316,44 @@ def _seed_singapore_data(conn: sqlite3.Connection) -> None:
                     "Singpass Business Supplier Portal Verified",
                 ]
             ),
+            "",
+            "",
+            "system",
+        ),
+        (
+            "sg-aisyah",
+            "sp-u-492k-aisyah",
+            "Nur Aisyah Binte Ismail",
+            "S****492K",
+            "candidate",
+            "SC",
+            42,
+            "Mid-Career AI & Data Analytics Specialist (90% MCES + $4k Level-Up)",
+            "Marina Bay / CBD",
+            "Hybrid",
+            7200,
+            500.0,
+            4000.0,
+            1,
+            "",
+            "",
+            json.dumps(
+                [
+                    {"name": "Python", "tier": "verified", "category": "core"},
+                    {"name": "SQL", "tier": "verified", "category": "core"},
+                    {"name": "Data Analytics", "tier": "verified", "category": "core"},
+                    {"name": "Product Analytics", "tier": "evidenced", "category": "core"},
+                    {"name": "Stakeholder Alignment", "tier": "verified", "category": "soft"},
+                ]
+            ),
+            json.dumps(
+                [
+                    "SMU Academy Data Analytics Certificate (OpenCerts Verified)",
+                    "SkillsFuture Level-Up Programme ($4,000 Top-Up Active)",
+                ]
+            ),
+            "",
+            "",
             "system",
         ),
     ]
@@ -353,8 +363,9 @@ def _seed_singapore_data(conn: sqlite3.Connection) -> None:
             id, singpass_sub, full_name, masked_nric, role, residency, age,
             headline, district, preferred_work_mode, target_salary_sgd,
             skillsfuture_credit_sgd, levelup_credit_sgd, singpass_verified,
-            org_name, org_uen, skills_json, opencerts_json, theme
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            org_name, org_uen, skills_json, opencerts_json,
+            resume_filename, resume_uploaded_at, theme
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         users,
     )
@@ -383,7 +394,7 @@ def _seed_singapore_data(conn: sqlite3.Connection) -> None:
                 ]
             ),
             now,
-            "sg-priya-partner",
+            "sg-arun-partner",
         ),
         (
             "Applied AI & Python Solutions Engineer",
@@ -407,7 +418,7 @@ def _seed_singapore_data(conn: sqlite3.Connection) -> None:
                 ]
             ),
             now,
-            "sg-priya-partner",
+            "sg-arun-partner",
         ),
         (
             "AI Product & Data Analytics Lead",
@@ -431,7 +442,7 @@ def _seed_singapore_data(conn: sqlite3.Connection) -> None:
                 ]
             ),
             now,
-            "sg-priya-partner",
+            "sg-arun-partner",
         ),
         (
             "Cloud Security & DevSecOps Specialist",
@@ -455,7 +466,7 @@ def _seed_singapore_data(conn: sqlite3.Connection) -> None:
                 ]
             ),
             now,
-            "sg-priya-partner",
+            "sg-arun-partner",
         ),
         (
             "Full-Stack Python & Smart Nation Engineer",
@@ -479,7 +490,7 @@ def _seed_singapore_data(conn: sqlite3.Connection) -> None:
                 ]
             ),
             now,
-            "sg-priya-partner",
+            "sg-arun-partner",
         ),
     ]
     conn.executemany(
@@ -587,8 +598,8 @@ def _seed_singapore_data(conn: sqlite3.Connection) -> None:
         INSERT INTO vendor_enrollments (
             course_id, user_id, learner_name, masked_nric, net_payable_sgd,
             subsidy_scheme, status, created_at
-        ) VALUES (1, 'sg-alex', 'Alex Tan Wei Jie', 'S****821E', 0.0,
-                  '70% SSG Baseline + SkillsFuture Credit', 'Pending Vendor Approval', ?)
+        ) VALUES (1, 'sg-hanita', 'Hanita Binte Ab Hamid', 'S****821E', 0.0,
+                  '70% SSG Baseline + $4,000 Level-Up Credit', 'Pending Vendor Approval', ?)
         """,
         (now,),
     )
@@ -597,7 +608,7 @@ def _seed_singapore_data(conn: sqlite3.Connection) -> None:
         INSERT INTO vendor_enrollments (
             course_id, user_id, learner_name, masked_nric, net_payable_sgd,
             subsidy_scheme, status, created_at
-        ) VALUES (3, 'sg-siti', 'Siti Nurhaliza Binte Rahman', 'S****492K', 0.0,
+        ) VALUES (3, 'sg-aisyah', 'Nur Aisyah Binte Ismail', 'S****492K', 0.0,
                   '90% MCES (Age 40+ SC) + Level-Up Credit', 'Confirmed Seat', ?)
         """,
         (now,),
@@ -655,7 +666,7 @@ def _seed_singapore_data(conn: sqlite3.Connection) -> None:
     conn.execute(
         """
         INSERT INTO applications (user_id, job_id, match_score, status, consent_shared, applied_at)
-        VALUES ('sg-alex', 5, 89, 'Submitted via Singpass MyInfo', 1, ?)
+        VALUES ('sg-hanita', 5, 89, 'Submitted via Singpass MyInfo', 1, ?)
         """,
         (now,),
     )
@@ -664,20 +675,20 @@ def _seed_singapore_data(conn: sqlite3.Connection) -> None:
     conn.execute(
         """
         INSERT INTO alert_rules (user_id, keyword, min_score, channel, active, created_at)
-        VALUES ('sg-alex', 'DevOps', 80, 'Real-Time SSE + Singpass Inbox', 1, ?)
+        VALUES ('sg-hanita', 'DevOps', 80, 'Real-Time SSE + Singpass Inbox', 1, ?)
         """,
         (now,),
     )
     conn.execute(
         """
         INSERT INTO alert_rules (user_id, keyword, min_score, channel, active, created_at)
-        VALUES ('sg-siti', 'Analytics', 75, 'Real-Time SSE + Singpass Inbox', 1, ?)
+        VALUES ('sg-aisyah', 'Analytics', 75, 'Real-Time SSE + Singpass Inbox', 1, ?)
         """,
         (now,),
     )
     notifications = [
         (
-            "sg-alex",
+            "sg-hanita",
             "1-Skill-Away Unlock: Senior Platform & DevOps Engineer",
             "Adding Terraform via NUS-ISS ($0 net cash with SkillsFuture Credit) boosts your match from 82% to 95%.",
             "unlock",
@@ -685,7 +696,7 @@ def _seed_singapore_data(conn: sqlite3.Connection) -> None:
             now,
         ),
         (
-            "sg-siti",
+            "sg-aisyah",
             "$4,000 Level-Up Credit Ready for Power BI Unlock",
             "Merlion HealthTech AI Product & Data Analytics Lead is 1 skill away. Net out-of-pocket: $0 SGD.",
             "unlock",
@@ -693,7 +704,7 @@ def _seed_singapore_data(conn: sqlite3.Connection) -> None:
             now,
         ),
         (
-            "sg-priya-partner",
+            "sg-arun-partner",
             "New Singpass-Verified Candidate Application (89% Match)",
             "SC Candidate (S****821E) applied to Full-Stack Python & Smart Nation Engineer via MyInfo.",
             "partner",
@@ -701,7 +712,7 @@ def _seed_singapore_data(conn: sqlite3.Connection) -> None:
             now,
         ),
         (
-            "sg-marcus-vendor",
+            "sg-adam-vendor",
             "New Corporate Training RFQ from CloudSG Pte Ltd",
             "18-seat Terraform & AKS Cohort RFQ ($28,500 SGD budget) awaits supplier quote.",
             "vendor",
@@ -892,6 +903,55 @@ def update_user_profile(
                     "SKILLS_UPDATED",
                     f"Updated Singpass SkillsPassport ({len(json.loads(fields['skills_json']))} skills).",
                 )
+        row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+        return _row_to_user(row)
+
+
+def save_user_resume(
+    user_id: str,
+    filename: str,
+    extracted_skills: list[dict[str, str]],
+    pii_redacted_count: int = 0,
+    db_path: Path | None = None,
+) -> dict[str, Any] | None:
+    """Persist resume upload metadata, merge newly extracted skills, and log PDPA audit."""
+    with get_conn(db_path) as conn:
+        existing = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+        if not existing:
+            return None
+        user = _row_to_user(existing)
+        current_skills = list(user["skills"])
+        seen = {s["name"].strip().lower() for s in current_skills}
+        added = 0
+        for sk in extracted_skills:
+            key = sk["name"].strip().lower()
+            if key and key not in seen:
+                seen.add(key)
+                current_skills.append(
+                    {
+                        "name": sk["name"].strip(),
+                        "tier": sk.get("tier", "evidenced"),
+                        "category": sk.get("category", "core"),
+                    }
+                )
+                added += 1
+
+        now = _utc_now()
+        conn.execute(
+            """
+            UPDATE users
+            SET skills_json = ?, resume_filename = ?, resume_uploaded_at = ?
+            WHERE id = ?
+            """,
+            (json.dumps(current_skills), filename[:120], now, user_id),
+        )
+        _append_audit(
+            conn,
+            user["id"],
+            f"{user['full_name']} ({user['masked_nric']})",
+            "RESUME_UPLOADED",
+            f"Scanned resume '{filename}' (+{added} new skills merged; {pii_redacted_count} PII item(s) masked for PDPA).",
+        )
         row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
         return _row_to_user(row)
 
@@ -1099,7 +1159,7 @@ def reserve_course_seat(
         conn.execute(
             """
             INSERT INTO notifications (user_id, title, body, category, match_score, is_read, created_at)
-            VALUES ('sg-marcus-vendor', ?, ?, 'vendor', 0, 0, ?)
+            VALUES ('sg-adam-vendor', ?, ?, 'vendor', 0, 0, ?)
             """,
             (
                 f"New Seat Reservation: {course['title']}",
@@ -1252,7 +1312,7 @@ def submit_rfq_quote(
         conn.execute(
             """
             INSERT INTO notifications (user_id, title, body, category, match_score, is_read, created_at)
-            VALUES ('sg-priya-partner', ?, ?, 'vendor', 0, 0, ?)
+            VALUES ('sg-arun-partner', ?, ?, 'vendor', 0, 0, ?)
             """,
             (
                 f"Supplier Quote Received: ${quote:,.0f} SGD",
@@ -1290,7 +1350,7 @@ def apply_to_job(
         conn.execute(
             """
             INSERT INTO notifications (user_id, title, body, category, match_score, is_read, created_at)
-            VALUES ('sg-priya-partner', ?, ?, 'partner', ?, 0, ?)
+            VALUES ('sg-arun-partner', ?, ?, 'partner', ?, 0, ?)
             """,
             (
                 f"New MyInfo Applicant ({match_score}%): {job_row['title']}",

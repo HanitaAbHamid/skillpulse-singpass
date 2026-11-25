@@ -745,6 +745,43 @@ label {
   border-top: 1px solid var(--border);
   padding-top: 14px;
 }
+.resume-upload-box {
+  border-top: 1px solid var(--border);
+  padding: 14px 0;
+  margin-bottom: 4px;
+}
+.resume-upload-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.resume-upload-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.resume-result {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--emerald-soft);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  font-size: 0.84rem;
+}
+.resume-result strong { color: var(--emerald); }
+.resume-preview-text {
+  margin-top: 6px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  word-break: break-word;
+}
 .skills-chip-wrap {
   display: flex;
   flex-wrap: wrap;
