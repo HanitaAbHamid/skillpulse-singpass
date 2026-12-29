@@ -1,6 +1,7 @@
 # SkillPulse Singpass (Python Edition)
 
 **Singpass-Only Singapore Career Match Engine, Real-Time Event Dashboard, SkillsFuture $4,000 Level-Up Subsidy Calculator, and Vendor / Partner / Supplier Portal** — built 100% with **Python** (zero external dependencies) as a cross-device **Progressive Web App (PWA)** with **Dark / Light Mode** and **Scannable QR Code** sharing.
+Live Demo: https://app-skillpulse-hanita-dev-fcbfe847e4e7.azurewebsites.net/
 
 ---
 
